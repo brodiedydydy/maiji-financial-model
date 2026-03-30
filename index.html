@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maiji Milk Tea — Franchise Financial Model</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0f1117; --surface: #1e2130; --surface2: #282b3d; --surface3: #32364a;
+  --text: #ffffff; --text2: #a0a4b8; --text3: #6b7088;
+  --green: #1D9E75; --red: #E24B4A; --amber: #EF9F27; --blue: #378ADD;
+  --border: #2a2e42; --radius: 10px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-width:768px; }
+.mono { font-family:'DM Mono',monospace; }
+.container { max-width:1440px; margin:0 auto; padding:0 24px 60px; }
+
+/* Header bar */
+.header-bar { position:sticky; top:0; z-index:100; background:var(--surface); border-bottom:1px solid var(--border); padding:12px 24px; display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+.header-bar .logo { font-weight:700; font-size:18px; white-space:nowrap; }
+.header-bar .logo span { color:var(--green); }
+.header-kpi { display:flex; gap:20px; flex:1; justify-content:center; flex-wrap:wrap; }
+.kpi-pill { background:var(--surface2); border-radius:8px; padding:6px 16px; text-align:center; min-width:160px; }
+.kpi-pill .label { font-size:11px; color:var(--text2); text-transform:uppercase; letter-spacing:.5px; }
+.kpi-pill .value { font-family:'DM Mono',monospace; font-size:16px; font-weight:600; margin-top:2px; }
+.kpi-pill .value.pos { color:var(--green); }
+.kpi-pill .value.neg { color:var(--red); }
+.header-actions { display:flex; gap:8px; }
+.btn { background:var(--surface2); border:1px solid var(--border); color:var(--text); padding:8px 16px; border-radius:6px; cursor:pointer; font-family:inherit; font-size:13px; transition:.15s; }
+.btn:hover { background:var(--surface3); }
+.btn-primary { background:var(--blue); border-color:var(--blue); }
+.btn-primary:hover { opacity:.85; }
+
+/* Tabs */
+.tabs { display:flex; gap:4px; margin:24px 0 16px; border-bottom:1px solid var(--border); padding-bottom:0; }
+.tab { padding:10px 20px; cursor:pointer; font-size:14px; font-weight:500; color:var(--text2); border-bottom:2px solid transparent; transition:.15s; }
+.tab:hover { color:var(--text); }
+.tab.active { color:var(--green); border-bottom-color:var(--green); }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+/* Cards */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:16px; }
+.card h3 { font-size:16px; font-weight:600; margin-bottom:12px; }
+.card h4 { font-size:14px; font-weight:600; margin-bottom:8px; color:var(--text2); }
+
+/* Tables */
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { padding:8px 12px; text-align:right; border-bottom:1px solid var(--border); white-space:nowrap; }
+th { font-weight:600; color:var(--text2); font-size:11px; text-transform:uppercase; letter-spacing:.5px; position:sticky; top:0; background:var(--surface); }
+td:first-child, th:first-child { text-align:left; position:sticky; left:0; background:var(--surface); z-index:1; }
+td.mono { font-family:'DM Mono',monospace; }
+tr.section-header td { font-weight:600; background:var(--surface2); color:var(--text2); font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+.ebitda-green { color:var(--green); font-weight:600; }
+.ebitda-amber { color:var(--amber); font-weight:600; }
+.ebitda-red { color:var(--red); font-weight:600; }
+.rent-highlight { background:rgba(239,159,39,.12); }
+.warning-row td { background:rgba(226,75,74,.1); color:var(--red); font-weight:600; }
+
+/* Sliders & inputs */
+.slider-group { margin-bottom:16px; }
+.slider-group label { font-size:13px; color:var(--text2); display:block; margin-bottom:4px; }
+.slider-group .slider-value { font-family:'DM Mono',monospace; font-weight:600; font-size:18px; color:var(--green); }
+input[type=range] { width:100%; accent-color:var(--green); height:6px; cursor:pointer; }
+input[type=number], input[type=text], select { background:var(--surface2); border:1px solid var(--border); color:var(--text); padding:6px 10px; border-radius:6px; font-family:'DM Mono',monospace; font-size:13px; width:120px; }
+input[type=number]:focus, select:focus { outline:none; border-color:var(--blue); }
+
+/* Toggle switches */
+.toggle-group { display:flex; gap:0; border-radius:6px; overflow:hidden; border:1px solid var(--border); }
+.toggle-opt { padding:8px 16px; cursor:pointer; font-size:13px; background:var(--surface2); transition:.15s; user-select:none; }
+.toggle-opt.active { background:var(--green); color:#fff; font-weight:600; }
+.toggle-opt:hover:not(.active) { background:var(--surface3); }
+
+/* Badges */
+.badge { display:inline-block; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:600; }
+.badge-green { background:rgba(29,158,117,.15); color:var(--green); }
+.badge-amber { background:rgba(239,159,39,.15); color:var(--amber); }
+.badge-red { background:rgba(226,75,74,.15); color:var(--red); }
+.badge-blue { background:rgba(55,138,221,.15); color:var(--blue); }
+
+/* Info callout */
+.callout { padding:12px 16px; border-radius:8px; font-size:13px; margin-bottom:12px; display:flex; align-items:flex-start; gap:8px; }
+.callout-green { background:rgba(29,158,117,.1); border:1px solid rgba(29,158,117,.25); }
+.callout-amber { background:rgba(239,159,39,.1); border:1px solid rgba(239,159,39,.25); }
+.callout-red { background:rgba(226,75,74,.1); border:1px solid rgba(226,75,74,.25); }
+
+/* Grid */
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+.grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+
+/* Heatmap */
+.heatmap { border-collapse:collapse; }
+.heatmap td, .heatmap th { padding:10px 14px; text-align:center; font-family:'DM Mono',monospace; font-size:13px; }
+.heatmap .heat-red { background:rgba(226,75,74,.25); color:var(--red); }
+.heatmap .heat-amber { background:rgba(239,159,39,.2); color:var(--amber); }
+.heatmap .heat-lgreen { background:rgba(29,158,117,.15); color:var(--green); }
+.heatmap .heat-green { background:rgba(29,158,117,.3); color:var(--green); font-weight:700; }
+.heatmap .heat-active { outline:2px solid var(--blue); outline-offset:-2px; }
+
+/* Verdict */
+.verdict { background:linear-gradient(135deg, rgba(55,138,221,.08), rgba(29,158,117,.08)); border:1px solid var(--blue); border-radius:var(--radius); padding:20px; font-size:14px; line-height:1.7; }
+.verdict strong { color:var(--green); }
+
+/* Collapsible */
+.collapsible-header { cursor:pointer; display:flex; align-items:center; justify-content:space-between; padding:12px 0; }
+.collapsible-header::after { content:'\25BC'; font-size:10px; color:var(--text2); transition:.2s; }
+.collapsible-header.open::after { transform:rotate(180deg); }
+.collapsible-body { display:none; padding-bottom:12px; }
+.collapsible-body.open { display:block; }
+
+/* Chart containers */
+.chart-container { position:relative; height:300px; margin-top:16px; }
+.chart-container-sm { position:relative; height:250px; margin-top:12px; }
+
+/* Warning banner */
+.warning-banner { background:rgba(226,75,74,.12); border:1px solid var(--red); border-radius:8px; padding:12px 16px; margin:12px 0; font-weight:600; color:var(--red); }
+
+/* Assumptions panel */
+.assumptions-panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); margin:16px 0; }
+.assumptions-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:12px 20px; padding:16px; }
+.assumption-item { display:flex; flex-direction:column; gap:4px; }
+.assumption-item label { font-size:12px; color:var(--text2); }
+
+/* Print */
+@media print {
+  body { background:#fff; color:#000; }
+  .header-bar, .tabs, .btn, input[type=range], .collapsible-header::after, .assumptions-panel, .header-actions { display:none !important; }
+  .tab-content { display:block !important; page-break-inside:avoid; }
+  .card { border:1px solid #ccc; background:#fff; }
+  th, td:first-child { background:#fff !important; }
+  .kpi-pill { background:#f0f0f0; }
+  .mono, td.mono, .kpi-pill .value { color:#000 !important; }
+  .ebitda-green { color:#1a7a5a !important; }
+  .ebitda-red { color:#c43030 !important; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { height:6px; width:6px; }
+::-webkit-scrollbar-track { background:var(--surface); }
+::-webkit-scrollbar-thumb { background:var(--surface3); border-radius:3px; }
+
+.flag-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER BAR -->
+<div class="header-bar">
+  <div class="logo">Maiji <span>Financial Model</span></div>
+  <div class="header-kpi">
+    <div class="kpi-pill"><div class="label">Akroyd EBITDA</div><div class="value mono" id="hdr-ak-ebitda">—</div></div>
+    <div class="kpi-pill"><div class="label">Garden City EBITDA</div><div class="value mono" id="hdr-gc-ebitda">—</div></div>
+    <div class="kpi-pill"><div class="label">Akroyd Payback</div><div class="value mono" id="hdr-ak-payback">—</div></div>
+    <div class="kpi-pill"><div class="label">GC Payback</div><div class="value mono" id="hdr-gc-payback">—</div></div>
+  </div>
+  <div class="header-actions">
+    <button class="btn" onclick="window.print()">Print</button>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- Key Flags -->
+<div class="flag-row" style="margin-top:20px;">
+  <span class="badge badge-green">1% Royalty — saves vs 5-6% industry avg</span>
+  <span class="badge badge-green">Akroyd: 4-month cost-free pre-takeover</span>
+  <span class="badge badge-green">Garden City: $20K acquisition — very low entry</span>
+  <span class="badge badge-amber">Garden City: ~40% rent renewal at Month 13</span>
+  <span class="badge badge-amber">Akroyd: $125K asking — negotiate to $80K</span>
+  <span class="badge badge-amber">FX exposure: 100,000 RMB franchise fee</span>
+</div>
+
+<!-- ASSUMPTIONS PANEL -->
+<div class="assumptions-panel">
+  <div class="collapsible-header" onclick="toggleCollapsible(this)">
+    <h3 style="font-size:14px;">Shared Assumptions & Settings</h3>
+  </div>
+  <div class="collapsible-body">
+    <div class="assumptions-grid">
+      <div class="assumption-item">
+        <label>Akroyd Acquisition</label>
+        <div class="toggle-group" id="ak-acq-toggle">
+          <div class="toggle-opt active" data-val="80000" onclick="setAkAcq(this)">Negotiated ($80K)</div>
+          <div class="toggle-opt" data-val="125000" onclick="setAkAcq(this)">Asking ($125K)</div>
+        </div>
+      </div>
+      <div class="assumption-item">
+        <label>Akroyd Rent Renewal Bump</label>
+        <div class="toggle-group" id="ak-rent-bump-toggle">
+          <div class="toggle-opt active" data-val="1000" onclick="setAkRentBump(this)">+$1,000</div>
+          <div class="toggle-opt" data-val="1250" onclick="setAkRentBump(this)">+$1,250</div>
+          <div class="toggle-opt" data-val="1500" onclick="setAkRentBump(this)">+$1,500</div>
+        </div>
+      </div>
+      <div class="assumption-item">
+        <label>Garden City Acquisition ($)</label>
+        <input type="number" id="gc-acq-input" value="20000" min="0" step="1000" oninput="recalc()">
+      </div>
+      <div class="assumption-item">
+        <label>GC Lease Renewal Increase (%)</label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="range" id="gc-rent-pct" min="30" max="50" value="40" oninput="recalc()">
+          <span class="mono" id="gc-rent-pct-val" style="min-width:36px;">40%</span>
+        </div>
+      </div>
+      <div class="assumption-item">
+        <label>FX Rate (CAD per RMB)</label>
+        <input type="number" id="fx-rate" value="0.185" min="0.01" step="0.005" oninput="recalc()">
+      </div>
+      <div class="assumption-item">
+        <label>Franchise Fee (RMB)</label>
+        <input type="number" id="franchise-fee-rmb" value="100000" min="0" step="5000" oninput="recalc()">
+      </div>
+      <div class="assumption-item">
+        <label>Franchise Fee: Shared or Per-Location?</label>
+        <div class="toggle-group" id="fee-shared-toggle">
+          <div class="toggle-opt" data-val="shared" onclick="setFeeMode(this)">Shared (paid once)</div>
+          <div class="toggle-opt active" data-val="per" onclick="setFeeMode(this)">Per Location</div>
+        </div>
+      </div>
+      <div class="assumption-item">
+        <label>Employees</label>
+        <input type="number" id="employees" value="4" min="1" max="20" oninput="recalc()">
+      </div>
+      <div class="assumption-item">
+        <label>Hours/Day</label>
+        <input type="number" id="hours-day" value="12.5" min="1" step="0.5" oninput="recalc()">
+      </div>
+      <div class="assumption-item">
+        <label>BC Min Wage ($/hr)</label>
+        <input type="number" id="min-wage" value="17.40" min="1" step="0.1" oninput="recalc()">
+      </div>
+      <div class="assumption-item">
+        <label>Employer Burden (%)</label>
+        <input type="number" id="employer-burden" value="10" min="0" max="30" step="0.5" oninput="recalc()">
+      </div>
+      <div class="assumption-item">
+        <label>COGS (% of revenue)</label>
+        <input type="number" id="cogs-pct" value="20" min="0" max="50" step="1" oninput="recalc()">
+      </div>
+      <div class="assumption-item">
+        <label>Franchise Royalty (% of revenue)</label>
+        <input type="number" id="royalty-pct" value="1" min="0" max="10" step="0.5" oninput="recalc()">
+      </div>
+      <div class="assumption-item">
+        <label>Utilities ($/month)</label>
+        <input type="number" id="utilities" value="1200" min="0" step="100" oninput="recalc()">
+      </div>
+      <div class="assumption-item">
+        <label>Accounting ($/month)</label>
+        <input type="number" id="accounting" value="600" min="0" step="50" oninput="recalc()">
+      </div>
+      <div class="assumption-item">
+        <label>Misc / Insurance ($/month)</label>
+        <input type="number" id="misc" value="600" min="0" step="50" oninput="recalc()">
+      </div>
+      <div class="assumption-item">
+        <label>Akroyd Renovation ($)</label>
+        <input type="number" id="ak-reno" value="280000" min="0" step="5000" oninput="recalc()">
+      </div>
+      <div class="assumption-item">
+        <label>Garden City Renovation ($)</label>
+        <input type="number" id="gc-reno" value="300000" min="0" step="5000" oninput="recalc()">
+      </div>
+      <div class="assumption-item">
+        <label>Akroyd Base Rent ($/month)</label>
+        <input type="number" id="ak-rent" value="5500" min="0" step="100" oninput="recalc()">
+      </div>
+      <div class="assumption-item">
+        <label>Garden City Base Rent ($/month)</label>
+        <input type="number" id="gc-rent" value="7500" min="0" step="100" oninput="recalc()">
+      </div>
+      <div class="assumption-item">
+        <label>Akroyd Permit Fees ($)</label>
+        <input type="number" id="ak-permits" value="2000" min="0" step="100" oninput="recalc()">
+      </div>
+    </div>
+    <div style="padding:8px 16px 4px;font-size:12px;color:var(--text3);">
+      Note: Franchise fee may be paid once for both locations or per location. Toggle above to model either scenario.
+    </div>
+  </div>
+</div>
+
+<!-- REVENUE SLIDERS -->
+<div class="grid-2" style="margin-bottom:16px;">
+  <div class="card">
+    <div class="slider-group">
+      <label>Akroyd Monthly Revenue</label>
+      <div class="slider-value mono" id="ak-rev-label">$80,000</div>
+      <input type="range" id="ak-rev" min="40000" max="120000" value="80000" step="1000" oninput="recalc()">
+    </div>
+  </div>
+  <div class="card">
+    <div class="slider-group">
+      <label>Garden City Monthly Revenue</label>
+      <div class="slider-value mono" id="gc-rev-label">$75,000</div>
+      <input type="range" id="gc-rev" min="40000" max="120000" value="75000" step="1000" oninput="recalc()">
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab(0)">Monthly P&L</div>
+  <div class="tab" onclick="switchTab(1)">Sensitivity</div>
+  <div class="tab" onclick="switchTab(2)">3-Year Summary</div>
+  <div class="tab" onclick="switchTab(3)">Acquisition</div>
+</div>
+
+<!-- TAB 1: MONTHLY P&L -->
+<div class="tab-content active" id="tab-0">
+  <div class="card">
+    <h3>Monthly P&L — Side by Side (36 Months)</h3>
+    <div class="callout callout-green">
+      <span>Royalty info:</span>
+      <span>1% franchise royalty vs industry average of 5-6% — saves <span class="mono" id="royalty-saving">$0</span>/month per location at current revenue.</span>
+    </div>
+    <div class="table-wrap" style="max-height:700px;overflow-y:auto;">
+      <table id="pnl-table"><thead></thead><tbody></tbody></table>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Cumulative Cash Flow</h3>
+    <div class="chart-container"><canvas id="chart-cashflow"></canvas></div>
+  </div>
+</div>
+
+<!-- TAB 2: SENSITIVITY -->
+<div class="tab-content" id="tab-1">
+  <div class="grid-2">
+    <div class="card">
+      <h3>Akroyd — Live Metrics</h3>
+      <div id="ak-live-metrics"></div>
+    </div>
+    <div class="card">
+      <h3>Garden City — Live Metrics</h3>
+      <div id="gc-live-metrics"></div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Akroyd — Sensitivity Heatmap</h3>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:8px;">Monthly EBITDA by Revenue x Rent scenario</p>
+      <div class="table-wrap" id="ak-heatmap-wrap"></div>
+    </div>
+    <div class="card">
+      <h3>Garden City — Sensitivity Heatmap</h3>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:8px;">Monthly EBITDA by Revenue x Rent scenario</p>
+      <div class="table-wrap" id="gc-heatmap-wrap"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>EBITDA Comparison by Revenue Scenario</h3>
+    <div class="chart-container"><canvas id="chart-sensitivity"></canvas></div>
+  </div>
+</div>
+
+<!-- TAB 3: 3-YEAR SUMMARY -->
+<div class="tab-content" id="tab-2">
+  <div class="card">
+    <h3>3-Year Summary</h3>
+    <div class="callout callout-green">
+      <span>Akroyd pre-takeover advantage:</span>
+      <span>Capital deployed at Month 5. Months 1-4: no rent, labor, or operating costs. Only $2,000 permit fees in Month 1.</span>
+    </div>
+    <div class="table-wrap" id="summary-table-wrap"></div>
+  </div>
+  <div class="card">
+    <h3>Cumulative EBITDA by Year</h3>
+    <div class="chart-container-sm"><canvas id="chart-yearly"></canvas></div>
+  </div>
+  <div class="card">
+    <h3>Verdict</h3>
+    <div class="verdict" id="verdict-text">Calculating...</div>
+  </div>
+</div>
+
+<!-- TAB 4: ACQUISITION -->
+<div class="tab-content" id="tab-3">
+  <div class="card">
+    <h3>Akroyd — Acquisition Scenarios</h3>
+    <div class="table-wrap" id="ak-acq-table-wrap"></div>
+  </div>
+  <div class="card">
+    <h3>Garden City — Acquisition Scenarios</h3>
+    <div class="table-wrap" id="gc-acq-table-wrap"></div>
+  </div>
+  <div class="card" id="acq-note-card"></div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ==================== STATE ====================
+const S = {
+  akAcq: 80000, akRentBump: 1000, gcAcq: 20000, gcRentPct: 40,
+  fxRate: 0.185, franchiseFeeRMB: 100000, feeShared: false,
+  employees: 4, hoursDay: 12.5, minWage: 17.40, employerBurden: 10,
+  cogsPct: 20, royaltyPct: 1, utilities: 1200, accounting: 600, misc: 600,
+  akReno: 280000, gcReno: 300000, akRent: 5500, gcRent: 7500, akPermits: 2000,
+  akRev: 80000, gcRev: 75000
+};
+
+// ==================== HELPERS ====================
+const $ = id => document.getElementById(id);
+const fmt = v => {
+  if (v == null || isNaN(v)) return '—';
+  const neg = v < 0;
+  const s = Math.abs(Math.round(v)).toLocaleString('en-US');
+  return (neg ? '-$' : '$') + s;
+};
+const fmtPct = v => (v * 100).toFixed(1) + '%';
+const fmtMo = v => {
+  if (!isFinite(v) || v <= 0) return 'Never';
+  return Math.ceil(v) + ' mo';
+};
+const ebitdaClass = v => v > 5000 ? 'ebitda-green' : v >= 0 ? 'ebitda-amber' : 'ebitda-red';
+const heatClass = v => v < 0 ? 'heat-red' : v < 5000 ? 'heat-amber' : v < 15000 ? 'heat-lgreen' : 'heat-green';
+
+function readInputs() {
+  S.gcAcq = +$('gc-acq-input').value || 0;
+  S.gcRentPct = +$('gc-rent-pct').value;
+  S.fxRate = +$('fx-rate').value || 0.185;
+  S.franchiseFeeRMB = +$('franchise-fee-rmb').value || 100000;
+  S.employees = +$('employees').value || 4;
+  S.hoursDay = +$('hours-day').value || 12.5;
+  S.minWage = +$('min-wage').value || 17.40;
+  S.employerBurden = +$('employer-burden').value || 10;
+  S.cogsPct = +$('cogs-pct').value || 20;
+  S.royaltyPct = +$('royalty-pct').value || 1;
+  S.utilities = +$('utilities').value || 0;
+  S.accounting = +$('accounting').value || 0;
+  S.misc = +$('misc').value || 0;
+  S.akReno = +$('ak-reno').value || 0;
+  S.gcReno = +$('gc-reno').value || 0;
+  S.akRent = +$('ak-rent').value || 0;
+  S.gcRent = +$('gc-rent').value || 0;
+  S.akPermits = +$('ak-permits').value || 0;
+  S.akRev = +$('ak-rev').value;
+  S.gcRev = +$('gc-rev').value;
+}
+
+// ==================== FINANCIAL ENGINE ====================
+function franchiseFeeCAD() { return S.franchiseFeeRMB * S.fxRate; }
+
+function capex(loc, acqOverride) {
+  const fee = franchiseFeeCAD();
+  if (loc === 'ak') {
+    const acq = acqOverride != null ? acqOverride : S.akAcq;
+    const feeAmt = S.feeShared ? fee / 2 : fee;
+    return S.akReno + feeAmt + acq + S.akPermits;
+  } else {
+    const acq = acqOverride != null ? acqOverride : S.gcAcq;
+    const feeAmt = S.feeShared ? fee / 2 : fee;
+    return S.gcReno + feeAmt + acq;
+  }
+}
+
+function laborCost() {
+  const gross = S.employees * S.hoursDay * 30.44 * S.minWage;
+  return gross * (1 + S.employerBurden / 100);
+}
+
+function monthlyEBITDA(rev, rent) {
+  const cogs = rev * (S.cogsPct / 100);
+  const royalty = rev * (S.royaltyPct / 100);
+  const gp = rev - cogs;
+  const opex = rent + laborCost() + S.utilities + S.accounting + S.misc + royalty;
+  return gp - opex;
+}
+
+function breakEvenRev(rent) {
+  const fixed = rent + laborCost() + S.utilities + S.accounting + S.misc;
+  const cm = 1 - (S.cogsPct / 100) - (S.royaltyPct / 100);
+  return fixed / cm;
+}
+
+function getRent(loc, month) {
+  // month is 1-indexed model month
+  if (loc === 'ak') {
+    // Akroyd: operations start M5. Lease renewal at M13 of model (= M9 of operations)
+    if (month < 5) return 0;
+    if (month >= 13) return S.akRent + S.akRentBump;
+    return S.akRent;
+  } else {
+    // GC: operations from M1. Renewal at M13
+    if (month >= 13) return S.gcRent * (1 + S.gcRentPct / 100);
+    return S.gcRent;
+  }
+}
+
+function buildMonthlyData() {
+  const akData = [], gcData = [];
+  let akCumEBITDA = 0, gcCumEBITDA = 0;
+  const akCapex = capex('ak'), gcCapex = capex('gc');
+  // Akroyd: capex deployed at M5
+  let akCumCash = 0, gcCumCash = -gcCapex;
+
+  for (let m = 1; m <= 36; m++) {
+    // AKROYD
+    if (m < 5) {
+      // Pre-takeover
+      const permitCost = m === 1 ? S.akPermits : 0;
+      akCumEBITDA -= permitCost;
+      akData.push({
+        month: m, preTakeover: true, rev: 0, cogs: 0, gp: 0,
+        rent: 0, labor: 0, utilities: 0, accounting: 0, misc: 0, royalty: 0,
+        ebitda: -permitCost, margin: 0, cumEbitda: akCumEBITDA,
+        cumCash: akCumCash - permitCost, permitCost, rentRenewal: false
+      });
+      akCumCash -= permitCost;
+    } else {
+      if (m === 5) akCumCash = -akCapex + akCumEBITDA; // deploy capex at M5
+      const rent = getRent('ak', m);
+      const rev = S.akRev;
+      const cogs = rev * (S.cogsPct / 100);
+      const gp = rev - cogs;
+      const labor = laborCost();
+      const royalty = rev * (S.royaltyPct / 100);
+      const ebitda = gp - rent - labor - S.utilities - S.accounting - S.misc - royalty;
+      akCumEBITDA += ebitda;
+      akCumCash += ebitda;
+      akData.push({
+        month: m, preTakeover: false, rev, cogs, gp, rent, labor,
+        utilities: S.utilities, accounting: S.accounting, misc: S.misc, royalty,
+        ebitda, margin: rev > 0 ? ebitda / rev : 0, cumEbitda: akCumEBITDA,
+        cumCash: akCumCash, permitCost: 0, rentRenewal: m === 13
+      });
+    }
+
+    // GARDEN CITY
+    const gcRent = getRent('gc', m);
+    const gcRev = S.gcRev;
+    const gcCogs = gcRev * (S.cogsPct / 100);
+    const gcGp = gcRev - gcCogs;
+    const gcLabor = laborCost();
+    const gcRoyalty = gcRev * (S.royaltyPct / 100);
+    const gcEbitda = gcGp - gcRent - gcLabor - S.utilities - S.accounting - S.misc - gcRoyalty;
+    gcCumEBITDA += gcEbitda;
+    gcCumCash += gcEbitda;
+    gcData.push({
+      month: m, rev: gcRev, cogs: gcCogs, gp: gcGp, rent: gcRent, labor: gcLabor,
+      utilities: S.utilities, accounting: S.accounting, misc: S.misc, royalty: gcRoyalty,
+      ebitda: gcEbitda, margin: gcRev > 0 ? gcEbitda / gcRev : 0,
+      cumEbitda: gcCumEBITDA, cumCash: gcCumCash, rentRenewal: m === 13
+    });
+  }
+  return { akData, gcData, akCapex, gcCapex };
+}
+
+// ==================== RENDERING ====================
+function renderPNL(data) {
+  const { akData, gcData } = data;
+  const thead = `<tr><th>Month</th>
+    <th colspan="1" style="text-align:center;">—</th>
+    <th colspan="3" style="text-align:center;color:var(--blue);">Akroyd</th>
+    <th colspan="1" style="text-align:center;">—</th>
+    <th colspan="3" style="text-align:center;color:var(--green);">Garden City</th></tr>
+    <tr><th></th><th></th><th>Revenue</th><th>EBITDA</th><th>Cum. Cash</th><th></th><th>Revenue</th><th>EBITDA</th><th>Cum. Cash</th></tr>`;
+
+  let rows = '';
+  for (let i = 0; i < 36; i++) {
+    const a = akData[i], g = gcData[i];
+    let cls = '';
+    if (g.rentRenewal) cls = ' class="warning-row"';
+    else if (a.rentRenewal) cls = ' class="rent-highlight"';
+
+    let akNote = '';
+    if (a.preTakeover) akNote = a.month === 1 ? `<span class="badge badge-amber" style="font-size:10px;">Permit -${fmt(a.permitCost)}</span>` : '<span class="badge badge-blue" style="font-size:10px;">Pre-takeover</span>';
+
+    let gcNote = '';
+    if (g.rentRenewal) gcNote = `<span class="badge badge-red" style="font-size:10px;">Rent -> ${fmt(g.rent)}/mo</span>`;
+    if (a.rentRenewal && !a.preTakeover) akNote = `<span class="badge badge-amber" style="font-size:10px;">Rent -> ${fmt(a.rent)}/mo</span>`;
+
+    rows += `<tr${cls}>
+      <td>M${a.month}</td>
+      <td style="font-size:11px;">${akNote}</td>
+      <td class="mono">${a.preTakeover ? '—' : fmt(a.rev)}</td>
+      <td class="mono ${ebitdaClass(a.ebitda)}">${fmt(a.ebitda)}</td>
+      <td class="mono" style="color:${a.cumCash >= 0 ? 'var(--green)' : 'var(--red)'}">${fmt(a.cumCash)}</td>
+      <td style="font-size:11px;">${gcNote}</td>
+      <td class="mono">${fmt(g.rev)}</td>
+      <td class="mono ${ebitdaClass(g.ebitda)}">${fmt(g.ebitda)}</td>
+      <td class="mono" style="color:${g.cumCash >= 0 ? 'var(--green)' : 'var(--red)'}">${fmt(g.cumCash)}</td>
+    </tr>`;
+  }
+
+  const tbl = $('pnl-table');
+  tbl.querySelector('thead').innerHTML = thead;
+  tbl.querySelector('tbody').innerHTML = rows;
+}
+
+let cashflowChart = null;
+function renderCashflowChart(data) {
+  const { akData, gcData } = data;
+  const labels = akData.map(d => 'M' + d.month);
+  const akCash = akData.map(d => Math.round(d.cumCash));
+  const gcCash = gcData.map(d => Math.round(d.cumCash));
+
+  const ctx = $('chart-cashflow').getContext('2d');
+  if (cashflowChart) cashflowChart.destroy();
+  cashflowChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Akroyd', data: akCash, borderColor: '#378ADD', backgroundColor: 'rgba(55,138,221,.1)', fill: true, tension: .3, pointRadius: 0 },
+        { label: 'Garden City', data: gcCash, borderColor: '#1D9E75', backgroundColor: 'rgba(29,158,117,.1)', fill: true, tension: .3, pointRadius: 0 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#a0a4b8', font: { family: 'DM Sans' } } },
+        annotation: {}
+      },
+      scales: {
+        x: { ticks: { color: '#6b7088', font: { family: 'DM Sans', size: 10 } }, grid: { color: '#2a2e42' } },
+        y: {
+          ticks: { color: '#6b7088', font: { family: 'DM Mono', size: 11 }, callback: v => fmt(v) },
+          grid: { color: '#2a2e42' }
+        }
+      }
+    }
+  });
+}
+
+// ==================== TAB 2: SENSITIVITY ====================
+function renderSensitivity(data) {
+  const akRentNow = S.akRent;
+  const gcRentNow = S.gcRent;
+  const akE = monthlyEBITDA(S.akRev, akRentNow);
+  const gcE = monthlyEBITDA(S.gcRev, gcRentNow);
+  const akBE = breakEvenRev(akRentNow);
+  const gcBE = breakEvenRev(gcRentNow);
+  const akPay = akE > 0 ? data.akCapex / akE : Infinity;
+  const gcPay = gcE > 0 ? data.gcCapex / gcE : Infinity;
+
+  $('ak-live-metrics').innerHTML = metricsHTML(akE, akBE, akPay, S.akRev, data.akCapex);
+  $('gc-live-metrics').innerHTML = metricsHTML(gcE, gcBE, gcPay, S.gcRev, data.gcCapex);
+
+  // Heatmaps
+  const revScenarios = [50000,60000,70000,80000,90000,100000,110000];
+  const akRentScenarios = [
+    { label: `Current (${fmt(S.akRent)})`, val: S.akRent },
+    { label: `+$1K (${fmt(S.akRent+1000)})`, val: S.akRent + 1000 },
+    { label: `+$1.5K (${fmt(S.akRent+1500)})`, val: S.akRent + 1500 }
+  ];
+  const gcRR = S.gcRent;
+  const gcRentScenarios = [
+    { label: `Current (${fmt(gcRR)})`, val: gcRR },
+    { label: `+30% (${fmt(Math.round(gcRR*1.3))})`, val: Math.round(gcRR * 1.3) },
+    { label: `+40% (${fmt(Math.round(gcRR*1.4))})`, val: Math.round(gcRR * 1.4) },
+    { label: `+50% (${fmt(Math.round(gcRR*1.5))})`, val: Math.round(gcRR * 1.5) }
+  ];
+
+  $('ak-heatmap-wrap').innerHTML = buildHeatmap(revScenarios, akRentScenarios, S.akRev, akRentNow);
+  $('gc-heatmap-wrap').innerHTML = buildHeatmap(revScenarios, gcRentScenarios, S.gcRev, gcRentNow);
+}
+
+function metricsHTML(ebitda, be, payback, rev, totalCapex) {
+  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+    <div><span style="font-size:12px;color:var(--text2);">Monthly EBITDA</span><br><span class="mono ${ebitdaClass(ebitda)}" style="font-size:20px;">${fmt(ebitda)}</span></div>
+    <div><span style="font-size:12px;color:var(--text2);">Annual EBITDA</span><br><span class="mono" style="font-size:20px;">${fmt(ebitda*12)}</span></div>
+    <div><span style="font-size:12px;color:var(--text2);">EBITDA Margin</span><br><span class="mono" style="font-size:16px;">${rev > 0 ? fmtPct(ebitda/rev) : '—'}</span></div>
+    <div><span style="font-size:12px;color:var(--text2);">Break-even Revenue</span><br><span class="mono" style="font-size:16px;">${fmt(be)}/mo</span></div>
+    <div><span style="font-size:12px;color:var(--text2);">Payback Period</span><br><span class="mono" style="font-size:16px;">${fmtMo(payback)}</span></div>
+    <div><span style="font-size:12px;color:var(--text2);">Total Capex</span><br><span class="mono" style="font-size:16px;">${fmt(totalCapex)}</span></div>
+  </div>`;
+}
+
+function buildHeatmap(revs, rents, curRev, curRent) {
+  let h = '<table class="heatmap"><tr><th></th>';
+  rents.forEach(r => h += `<th style="font-size:11px;">${r.label}</th>`);
+  h += '</tr>';
+  revs.forEach(rev => {
+    h += `<tr><td class="mono" style="font-weight:600;">${fmt(rev)}</td>`;
+    rents.forEach(r => {
+      const e = monthlyEBITDA(rev, r.val);
+      const isActive = rev === curRev && r.val === curRent;
+      h += `<td class="${heatClass(e)}${isActive ? ' heat-active' : ''}">${fmt(e)}</td>`;
+    });
+    h += '</tr>';
+  });
+  h += '</table>';
+  return h;
+}
+
+let sensChart = null;
+function renderSensitivityChart() {
+  const revs = [50000,60000,70000,80000,90000,100000,110000];
+  const akE = revs.map(r => Math.round(monthlyEBITDA(r, S.akRent)));
+  const gcE = revs.map(r => Math.round(monthlyEBITDA(r, S.gcRent)));
+  const ctx = $('chart-sensitivity').getContext('2d');
+  if (sensChart) sensChart.destroy();
+  sensChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: revs.map(r => fmt(r)),
+      datasets: [
+        { label: 'Akroyd', data: akE, backgroundColor: '#378ADD' },
+        { label: 'Garden City', data: gcE, backgroundColor: '#1D9E75' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#a0a4b8', font: { family: 'DM Sans' } } } },
+      scales: {
+        x: { ticks: { color: '#6b7088', font: { family: 'DM Mono', size: 11 } }, grid: { color: '#2a2e42' } },
+        y: { ticks: { color: '#6b7088', font: { family: 'DM Mono', size: 11 }, callback: v => fmt(v) }, grid: { color: '#2a2e42' } }
+      }
+    }
+  });
+}
+
+// ==================== TAB 3: 3-YEAR SUMMARY ====================
+function renderSummary(data) {
+  const { akData, gcData, akCapex, gcCapex } = data;
+
+  // Year boundaries: Y1=M1-12, Y2=M13-24, Y3=M25-36
+  const years = [[0,12],[12,24],[24,36]];
+  const akYears = years.map(([s,e]) => {
+    const slice = akData.slice(s, e);
+    const rev = slice.reduce((a,d) => a + d.rev, 0);
+    const ebitda = slice.reduce((a,d) => a + d.ebitda, 0);
+    const cumEbitda = slice[slice.length-1].cumEbitda;
+    const cumCash = slice[slice.length-1].cumCash;
+    const avgRent = slice.filter(d=>!d.preTakeover).reduce((a,d)=>a+d.rent,0);
+    const opMonths = slice.filter(d=>!d.preTakeover).length;
+    return { rev, ebitda, cumEbitda, cumCash, rentPctRev: rev>0?avgRent/rev:0, paybackPct: Math.min(100, cumEbitda/akCapex*100), opMonths };
+  });
+  const gcYears = years.map(([s,e]) => {
+    const slice = gcData.slice(s, e);
+    const rev = slice.reduce((a,d) => a + d.rev, 0);
+    const ebitda = slice.reduce((a,d) => a + d.ebitda, 0);
+    const cumEbitda = slice[slice.length-1].cumEbitda;
+    const cumCash = slice[slice.length-1].cumCash;
+    const avgRent = slice.reduce((a,d)=>a+d.rent,0);
+    return { rev, ebitda, cumEbitda, cumCash, rentPctRev: rev>0?avgRent/rev:0, paybackPct: Math.min(100, cumEbitda/gcCapex*100) };
+  });
+
+  let html = '<table><tr><th></th>';
+  for (let y = 1; y <= 3; y++) html += `<th style="color:var(--blue);">Akroyd Y${y}</th>`;
+  for (let y = 1; y <= 3; y++) html += `<th style="color:var(--green);">GC Y${y}</th>`;
+  html += '</tr>';
+
+  const rows = [
+    { label: 'Revenue (annual)', ak: akYears.map(y=>fmt(y.rev)), gc: gcYears.map(y=>fmt(y.rev)) },
+    { label: 'EBITDA (annual)', ak: akYears.map(y=>fmt(y.ebitda)), gc: gcYears.map(y=>fmt(y.ebitda)) },
+    { label: 'Cumulative EBITDA', ak: akYears.map(y=>fmt(y.cumEbitda)), gc: gcYears.map(y=>fmt(y.cumEbitda)) },
+    { label: 'Cumul. Net Cash', ak: akYears.map(y=>fmt(y.cumCash)), gc: gcYears.map(y=>fmt(y.cumCash)) },
+    { label: 'Payback Progress', ak: akYears.map(y=>y.paybackPct.toFixed(0)+'%'), gc: gcYears.map(y=>y.paybackPct.toFixed(0)+'%') },
+    { label: 'Rent % of Revenue', ak: akYears.map(y=>y.rev>0?(y.rentPctRev*100).toFixed(1)+'%':'—'), gc: gcYears.map(y=>(y.rentPctRev*100).toFixed(1)+'%') },
+  ];
+
+  rows.forEach(r => {
+    html += `<tr><td style="font-weight:600;">${r.label}</td>`;
+    r.ak.forEach(v => html += `<td class="mono">${v}</td>`);
+    r.gc.forEach(v => html += `<td class="mono">${v}</td>`);
+    html += '</tr>';
+  });
+  html += `<tr><td style="font-weight:600;color:var(--text2);">Note</td>
+    <td colspan="3" style="font-size:12px;color:var(--text2);text-align:left;">Akroyd Y1: 8 operating months (Sep-Apr)</td>
+    <td colspan="3" style="font-size:12px;color:var(--text2);text-align:left;">GC: rent jump at M13 (in Y2)</td></tr>`;
+  html += '</table>';
+  $('summary-table-wrap').innerHTML = html;
+
+  // Verdict
+  const akMoE = monthlyEBITDA(S.akRev, S.akRent);
+  const gcMoE = monthlyEBITDA(S.gcRev, S.gcRent);
+  const gcMoE_post = monthlyEBITDA(S.gcRev, S.gcRent * (1 + S.gcRentPct/100));
+  const akPayMo = akMoE > 0 ? akCapex / akMoE : Infinity;
+  const gcPayMo = gcMoE > 0 ? gcCapex / gcMoE : Infinity;
+  const ak3yr = akYears[2].cumEbitda;
+  const gc3yr = gcYears[2].cumEbitda;
+  const winner3yr = ak3yr > gc3yr ? 'Akroyd' : 'Garden City';
+  const loser3yr = ak3yr > gc3yr ? 'Garden City' : 'Akroyd';
+  const diff3yr = Math.abs(ak3yr - gc3yr);
+  const fasterPayback = akPayMo < gcPayMo ? 'Akroyd' : 'Garden City';
+  const fasterMo = Math.min(akPayMo, gcPayMo);
+  const rentDropGC = (gcMoE - gcMoE_post);
+  const akEfficiency = akMoE > 0 ? (akMoE * 12 / akCapex * 100).toFixed(1) : '0';
+  const gcEfficiency = gcMoE > 0 ? (gcMoE * 12 / gcCapex * 100).toFixed(1) : '0';
+
+  const gcRentNew = fmt(S.gcRent * (1 + S.gcRentPct/100));
+
+  $('verdict-text').innerHTML = `At current revenue assumptions (<strong>${fmt(S.akRev)}/mo</strong> Akroyd, <strong>${fmt(S.gcRev)}/mo</strong> Garden City),
+    <strong>${fasterPayback}</strong> reaches payback faster at <strong>${fmtMo(fasterMo)}</strong>.
+    Over 3 years, <strong>${winner3yr}</strong> generates <strong>${fmt(diff3yr)}</strong> more cumulative EBITDA than ${loser3yr}.
+    <br><br>
+    However, <strong>Garden City carries significantly higher renewal risk</strong> — a ${S.gcRentPct}% rent increase at Month 13 (to ${gcRentNew}/mo) reduces EBITDA by <strong>${fmt(rentDropGC)}/month</strong> from Year 2 onward.
+    <br><br>
+    <strong>Capital efficiency:</strong> Akroyd generates ${akEfficiency}% annual return on capex vs Garden City's ${gcEfficiency}%.
+    ${parseFloat(akEfficiency) > parseFloat(gcEfficiency)
+      ? `<br><br><strong>Recommendation:</strong> Akroyd offers stronger capital efficiency and more predictable rent trajectory. Prioritize negotiating acquisition to $80K to maximize returns.`
+      : `<br><br><strong>Recommendation:</strong> Garden City's lower capex drives higher capital efficiency, but the rent renewal risk is material. Secure favorable lease terms before committing.`
+    }`;
+
+  // Yearly bar chart
+  renderYearlyChart(akYears, gcYears);
+}
+
+let yearlyChart = null;
+function renderYearlyChart(akYears, gcYears) {
+  const ctx = $('chart-yearly').getContext('2d');
+  if (yearlyChart) yearlyChart.destroy();
+  yearlyChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Year 1', 'Year 2', 'Year 3'],
+      datasets: [
+        { label: 'Akroyd Cum. EBITDA', data: akYears.map(y => Math.round(y.cumEbitda)), backgroundColor: '#378ADD' },
+        { label: 'GC Cum. EBITDA', data: gcYears.map(y => Math.round(y.cumEbitda)), backgroundColor: '#1D9E75' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#a0a4b8', font: { family: 'DM Sans' } } } },
+      scales: {
+        x: { ticks: { color: '#6b7088' }, grid: { color: '#2a2e42' } },
+        y: { ticks: { color: '#6b7088', font: { family: 'DM Mono', size: 11 }, callback: v => fmt(v) }, grid: { color: '#2a2e42' } }
+      }
+    }
+  });
+}
+
+// ==================== TAB 4: ACQUISITION ====================
+function renderAcquisition(data) {
+  const akScenarios = [
+    { label: 'Asking', acq: 125000 },
+    { label: 'Mid', acq: 105000 },
+    { label: 'Target', acq: 80000 }
+  ];
+  const gcAcqVal = S.gcAcq;
+  const gcScenarios = [
+    { label: 'Asking', acq: gcAcqVal },
+    { label: 'Mid', acq: Math.round(gcAcqVal * 0.85) },
+    { label: 'Target', acq: Math.round(gcAcqVal * 0.75) }
+  ];
+
+  $('ak-acq-table-wrap').innerHTML = buildAcqTable(akScenarios, 'ak');
+  $('gc-acq-table-wrap').innerHTML = buildAcqTable(gcScenarios, 'gc');
+
+  // Note card
+  const akMoE = monthlyEBITDA(S.akRev, S.akRent);
+  const diff = 125000 - gcAcqVal;
+  const moEquiv = akMoE > 0 ? (diff / akMoE).toFixed(1) : '—';
+  $('acq-note-card').innerHTML = `<h3>Acquisition Cost Context</h3>
+    <p style="font-size:14px;line-height:1.7;margin-top:8px;">
+      Garden City's <span class="mono">${fmt(gcAcqVal)}</span> asking price vs Akroyd's <span class="mono">$125,000</span>
+      represents a <strong class="mono">${fmt(diff)}</strong> difference in acquisition cost —
+      equivalent to <strong>${moEquiv} months</strong> of Akroyd EBITDA at current assumptions.
+    </p>`;
+}
+
+function buildAcqTable(scenarios, loc) {
+  const rev = loc === 'ak' ? S.akRev : S.gcRev;
+  const rent = loc === 'ak' ? S.akRent : S.gcRent;
+  const moE = monthlyEBITDA(rev, rent);
+
+  let html = '<table><tr><th>Scenario</th><th>Acquisition</th><th>Total Capex</th><th>Monthly EBITDA</th><th>Payback</th><th>Simple ROI</th><th>Year 1 Cash-on-Cash</th><th>3-Year Return</th></tr>';
+
+  let bestPayback = Infinity, bestIdx = -1;
+  const rows = scenarios.map((s, i) => {
+    const tc = capex(loc, s.acq);
+    const payback = moE > 0 ? tc / moE : Infinity;
+    if (payback < bestPayback) { bestPayback = payback; bestIdx = i; }
+    const annualE = moE * (loc === 'ak' ? 8 : 12); // Y1 Akroyd only 8 months ops
+    const simpleROI = tc > 0 ? (moE * 12 / tc * 100) : 0;
+    const y1coc = tc > 0 ? (annualE / tc * 100) : 0;
+    const ret3yr = tc > 0 ? (moE * (loc === 'ak' ? 32 : 36) / tc * 100) : 0; // Akroyd: 32 operating months in 36
+    return { ...s, tc, payback, simpleROI, y1coc, ret3yr };
+  });
+
+  rows.forEach((r, i) => {
+    const best = i === bestIdx ? ' style="outline:2px solid var(--green);outline-offset:-2px;"' : '';
+    html += `<tr>
+      <td style="font-weight:600;">${r.label}</td>
+      <td class="mono">${fmt(r.acq)}</td>
+      <td class="mono"${best}>${fmt(r.tc)}</td>
+      <td class="mono ${ebitdaClass(moE)}">${fmt(moE)}</td>
+      <td class="mono">${fmtMo(r.payback)}</td>
+      <td class="mono">${r.simpleROI.toFixed(1)}%</td>
+      <td class="mono">${r.y1coc.toFixed(1)}%</td>
+      <td class="mono"${i===bestIdx?' style="color:var(--green);font-weight:700;"':''}>${r.ret3yr.toFixed(1)}%</td>
+    </tr>`;
+  });
+  html += '</table>';
+  return html;
+}
+
+// ==================== HEADER KPIs ====================
+function updateHeader(data) {
+  const akMoE = monthlyEBITDA(S.akRev, S.akRent);
+  const gcMoE = monthlyEBITDA(S.gcRev, S.gcRent);
+  const akPay = akMoE > 0 ? data.akCapex / akMoE : Infinity;
+  const gcPay = gcMoE > 0 ? data.gcCapex / gcMoE : Infinity;
+
+  const hAkE = $('hdr-ak-ebitda');
+  hAkE.textContent = fmt(akMoE) + '/mo';
+  hAkE.className = 'value mono ' + (akMoE >= 0 ? 'pos' : 'neg');
+
+  const hGcE = $('hdr-gc-ebitda');
+  hGcE.textContent = fmt(gcMoE) + '/mo';
+  hGcE.className = 'value mono ' + (gcMoE >= 0 ? 'pos' : 'neg');
+
+  $('hdr-ak-payback').textContent = fmtMo(akPay);
+  $('hdr-gc-payback').textContent = fmtMo(gcPay);
+
+  // Royalty saving
+  const industrySave = S.akRev * 0.05 - S.akRev * (S.royaltyPct / 100);
+  $('royalty-saving').textContent = fmt(industrySave);
+}
+
+// ==================== SLIDER LABELS ====================
+function updateLabels() {
+  $('ak-rev-label').textContent = fmt(S.akRev);
+  $('gc-rev-label').textContent = fmt(S.gcRev);
+  $('gc-rent-pct-val').textContent = S.gcRentPct + '%';
+}
+
+// ==================== MAIN RECALC ====================
+function recalc() {
+  readInputs();
+  updateLabels();
+  const data = buildMonthlyData();
+  updateHeader(data);
+  renderPNL(data);
+  renderCashflowChart(data);
+  renderSensitivity(data);
+  renderSensitivityChart();
+  renderSummary(data);
+  renderAcquisition(data);
+}
+
+// ==================== UI HANDLERS ====================
+function switchTab(idx) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.tab-content').forEach((t,i) => t.classList.toggle('active', i===idx));
+}
+
+function toggleCollapsible(el) {
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('open');
+}
+
+function setAkAcq(el) {
+  el.parentElement.querySelectorAll('.toggle-opt').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+  S.akAcq = +el.dataset.val;
+  recalc();
+}
+
+function setAkRentBump(el) {
+  el.parentElement.querySelectorAll('.toggle-opt').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+  S.akRentBump = +el.dataset.val;
+  recalc();
+}
+
+function setFeeMode(el) {
+  el.parentElement.querySelectorAll('.toggle-opt').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+  S.feeShared = el.dataset.val === 'shared';
+  recalc();
+}
+
+// ==================== INIT ====================
+recalc();
+</script>
+</body>
+</html>
